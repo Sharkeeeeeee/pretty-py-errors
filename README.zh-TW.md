@@ -150,6 +150,7 @@ pretty-py-errors report.json
 | `prettyPyErrors.enable` | `true` | 在懸停提示中顯示排版後的錯誤。 |
 | `prettyPyErrors.language` | `"auto"` | `auto`（跟隨 VS Code 介面語言）、`en`、`zh-TW`、`zh-CN`、`ja` 或 `ko`。 |
 | `prettyPyErrors.showHints` | `true` | 顯示常見錯誤的修正提示。 |
+| `prettyPyErrors.showOriginal` | `false` | 另外顯示原始（未翻譯）訊息。 |
 | `prettyPyErrors.inlineTypeLimit` | `40` | 超過這個長度的型別會獨立成程式碼區塊。 |
 | `prettyPyErrors.typeWidth` | `60` | 長型別的換行寬度。 |
 

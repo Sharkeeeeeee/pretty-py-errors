@@ -169,6 +169,7 @@ The CLI exits with code `1` when at least one error is found and `0` for a clean
 | `prettyPyErrors.enable` | `true` | Show prettified errors on hover. |
 | `prettyPyErrors.language` | `"auto"` | `auto` (follow the VS Code display language), `en`, `zh-TW`, `zh-CN`, `ja` or `ko`. |
 | `prettyPyErrors.showHints` | `true` | Show a short hint on how to fix common errors. |
+| `prettyPyErrors.showOriginal` | `false` | Also show the original, untranslated message. |
 | `prettyPyErrors.inlineTypeLimit` | `40` | Types longer than this are shown as a separate code block. |
 | `prettyPyErrors.typeWidth` | `60` | Wrap long types at this width. |
 

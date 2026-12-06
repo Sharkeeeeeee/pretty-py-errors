@@ -75,6 +75,12 @@ export async function run(): Promise<void> {
   assert.match(mypyText, /Undefined name/);
   assert.match(mypyText, /code-name-defined/);
 
+  const original = /```text\nName "undefined_name" is not defined\n```/;
+  assert.doesNotMatch(mypyText, original, "the original message is hidden by default");
+  await config.update("showOriginal", true, vscode.ConfigurationTarget.Global);
+  assert.match(await hoverText(doc.uri, pos), original, "showOriginal appends the untranslated message");
+  await config.update("showOriginal", undefined, vscode.ConfigurationTarget.Global);
+
   await config.update("enable", false, vscode.ConfigurationTarget.Global);
   assert.doesNotMatch(await hoverText(doc.uri, pos), /Undefined name/, "can be disabled");
   await config.update("enable", undefined, vscode.ConfigurationTarget.Global);

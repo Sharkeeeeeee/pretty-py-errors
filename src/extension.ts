@@ -54,6 +54,7 @@ export function activate(context: vscode.ExtensionContext): void {
             {
               locale,
               showHint: config.get<boolean>("showHints", true),
+              showOriginal: config.get<boolean>("showOriginal", false),
               inlineLimit: config.get<number>("inlineTypeLimit", 40),
               width: config.get<number>("typeWidth", 60),
             },

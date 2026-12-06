@@ -148,6 +148,7 @@ pretty-py-errors report.json
 | `prettyPyErrors.enable` | `true` | 호버에 정리된 오류를 표시합니다. |
 | `prettyPyErrors.language` | `"auto"` | `auto`(VS Code 표시 언어를 따름), `en`, `zh-TW`, `zh-CN`, `ja`, `ko`. |
 | `prettyPyErrors.showHints` | `true` | 자주 발생하는 오류의 수정 힌트를 표시합니다. |
+| `prettyPyErrors.showOriginal` | `false` | 원본(번역되지 않은) 메시지도 함께 표시합니다. |
 | `prettyPyErrors.inlineTypeLimit` | `40` | 이 길이를 넘는 형식은 별도 코드 블록으로 표시합니다. |
 | `prettyPyErrors.typeWidth` | `60` | 긴 형식의 줄바꿈 너비. |
 

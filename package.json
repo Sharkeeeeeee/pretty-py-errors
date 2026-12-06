@@ -78,6 +78,11 @@
           "default": true,
           "description": "Show a short hint on how to fix common errors."
         },
+        "prettyPyErrors.showOriginal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also show the original, untranslated message under each prettified error."
+        },
         "prettyPyErrors.inlineTypeLimit": {
           "type": "number",
           "default": 40,

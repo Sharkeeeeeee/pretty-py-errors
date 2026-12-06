@@ -148,6 +148,7 @@ pretty-py-errors report.json
 | `prettyPyErrors.enable` | `true` | ホバーに整形したエラーを表示します。 |
 | `prettyPyErrors.language` | `"auto"` | `auto`（VS Code の表示言語に従う）、`en`、`zh-TW`、`zh-CN`、`ja`、`ko`。 |
 | `prettyPyErrors.showHints` | `true` | よくあるエラーの修正ヒントを表示します。 |
+| `prettyPyErrors.showOriginal` | `false` | 元の（未翻訳の）メッセージも表示します。 |
 | `prettyPyErrors.inlineTypeLimit` | `40` | この文字数を超える型は独立したコードブロックで表示します。 |
 | `prettyPyErrors.typeWidth` | `60` | 長い型を折り返す幅。 |
 
