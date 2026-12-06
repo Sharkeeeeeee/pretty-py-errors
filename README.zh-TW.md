@@ -139,6 +139,7 @@ pretty-py-errors report.json
 | `--no-hint` | 不顯示修正提示。 |
 | `--show-original` | 另外顯示原始（未翻譯）訊息。 |
 | `--width <n>` | 長型別的換行寬度（預設 `60`）。 |
+| `-v, --version` | 顯示版本。 |
 | `-h, --help` | 顯示說明。 |
 
 有錯誤時 CLI 以代碼 `1` 結束，沒有問題時以 `0` 結束，可直接用在 CI 和 pre-commit hook。參數錯誤時以代碼 `2` 結束。

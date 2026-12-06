@@ -104,3 +104,20 @@ test("--show-original prints the untranslated message below the translation", as
   assert.match(r.stdout, /original:\n\s+Argument of type /);
   assert.match(r.stdout, /引数の型が一致しません/);
 });
+
+test("--version prints the package version", async () => {
+  const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version: string };
+  for (const flag of ["--version", "-v"]) {
+    const r = await run([flag]);
+    assert.equal(r.code, 0);
+    assert.equal(r.stdout, `${version}\n`);
+  }
+});
+
+test("--lang and --width also accept the --name=value form", async () => {
+  const r = await run(["--no-color", "--lang=ko", "--width=30"], fixture("pyright.json"));
+  assert.equal(r.code, 1);
+  assert.match(r.stdout, /인수 형식 불일치/);
+  assert.equal((await run(["--width="])).code, 2);
+  assert.equal((await run(["--width=5"])).code, 2);
+});

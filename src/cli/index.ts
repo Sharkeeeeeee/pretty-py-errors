@@ -8,6 +8,7 @@
  *   pretty-py-errors report.json
  */
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { stripControlChars, toAnsi } from "../core/format";
 import { resolveLocale } from "../core/i18n";
 import { parseAny } from "../core/inputs";
@@ -27,10 +28,23 @@ Options:
   --no-hint           Hide fix hints
   --show-original     Also print the original, untranslated message
   --width <n>         Wrap long types at this width (default: 60)
+  -v, --version       Show the version
   -h, --help          Show this help
 `;
 
 const SUPPORTED_LANGS = ["en", "zh-TW", "zh-CN", "ja", "ko"];
+
+/** Matches `--name value` and `--name=value`; returns undefined when `arg` is some other option. */
+function optionValue(arg: string, name: string, rest: string[]): { value: string | undefined } | undefined {
+  if (arg === name) return { value: rest.shift() };
+  if (arg.startsWith(name + "=")) return { value: arg.slice(name.length + 1) };
+  return undefined;
+}
+
+function version(): string {
+  // out/src/cli/index.js -> package.json at the package root.
+  return (JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "package.json"), "utf8")) as { version: string }).version;
+}
 
 function fail(message: string): number {
   process.stderr.write(`pretty-py-errors: ${message}\n`);
@@ -55,14 +69,18 @@ async function main(argv: string[]): Promise<number> {
   let showOriginal = false;
   let width = 60;
   let file: string | undefined;
+  let opt: { value: string | undefined } | undefined;
 
   while (args.length) {
     const a = args.shift()!;
     if (a === "-h" || a === "--help") {
       process.stdout.write(HELP);
       return 0;
-    } else if (a === "--lang" || a.startsWith("--lang=")) {
-      lang = a === "--lang" ? args.shift() : a.slice(7);
+    } else if (a === "-v" || a === "--version") {
+      process.stdout.write(`${version()}\n`);
+      return 0;
+    } else if ((opt = optionValue(a, "--lang", args))) {
+      lang = opt.value;
       if (!lang || !SUPPORTED_LANGS.some((l) => l.toLowerCase() === lang!.toLowerCase())) {
         return fail(`--lang must be one of: ${SUPPORTED_LANGS.join(", ")}`);
       }
@@ -70,9 +88,9 @@ async function main(argv: string[]): Promise<number> {
     else if (a === "--color") color = true;
     else if (a === "--no-hint") hint = false;
     else if (a === "--show-original") showOriginal = true;
-    else if (a === "--width") {
-      width = Number(args.shift());
-      if (!Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
+    else if ((opt = optionValue(a, "--width", args))) {
+      width = Number(opt.value);
+      if (!opt.value || !Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
     } else if (!a.startsWith("-") && !file) file = a;
     else if (!a.startsWith("-")) return fail(`unexpected argument: ${a}`);
     else {

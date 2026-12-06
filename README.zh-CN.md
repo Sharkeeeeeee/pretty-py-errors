@@ -137,6 +137,7 @@ pretty-py-errors report.json
 | `--no-hint` | 不显示修复提示。 |
 | `--show-original` | 另外显示原始（未翻译）消息。 |
 | `--width <n>` | 长类型的换行宽度（默认 `60`）。 |
+| `-v, --version` | 显示版本。 |
 | `-h, --help` | 显示帮助。 |
 
 存在错误时 CLI 以退出码 `1` 结束，没有问题时以 `0` 结束，可直接用于 CI 和 pre-commit hook。参数错误时以退出码 `2` 结束。
