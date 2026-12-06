@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CLI support for `mypy -O json`, `mypy --pretty` and `--show-error-end` output.
 - The CLI prints `✔ No problems found` for clean Pyright and mypy reports.
 - `prettyPyErrors.showOriginal` setting that also shows the original, untranslated message in the hover.
+- The CLI accepts several report files at once and `-` for standard input.
 - `--version` / `-v` CLI flag, and the `--lang=<code>` / `--width=<n>` forms for both value options.
 - `--show-original` CLI flag that also prints the original, untranslated message.
 - VS Code integration test that runs the extension in a real VS Code instance in CI.

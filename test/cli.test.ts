@@ -121,3 +121,24 @@ test("--lang and --width also accept the --name=value form", async () => {
   assert.equal((await run(["--width="])).code, 2);
   assert.equal((await run(["--width=5"])).code, 2);
 });
+
+test("several files are merged into one report and `-` reads stdin", async () => {
+  const one = join(root, "test", "fixtures", "pyright.json");
+  const two = await run(["--no-color", one, one]);
+  assert.equal(two.code, 1);
+  assert.match(two.stdout, /20 error\(s\)/);
+
+  const fromStdin = await run(["--no-color", "-"], fixture("pyright.json"));
+  assert.equal(fromStdin.code, 1);
+  assert.match(fromStdin.stdout, /10 error\(s\)/);
+
+  const mixed = await run(["--no-color", join(root, "test", "fixtures", "mypy.txt"), one]);
+  assert.equal(mixed.code, 1);
+  assert.match(mixed.stdout, /Argument type mismatch/);
+});
+
+test("a file that is not checker output is passed through next to a real report", async () => {
+  const r = await run(["--no-color", "-"], "hello world\n");
+  assert.equal(r.code, 0);
+  assert.equal(r.stdout, "hello world\n");
+});

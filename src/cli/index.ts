@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { stripControlChars, toAnsi } from "../core/format";
 import { resolveLocale } from "../core/i18n";
-import { parseAny } from "../core/inputs";
+import { parseAny, type LocatedDiagnostic } from "../core/inputs";
 
 const HELP = `pretty-py-errors — make Python type errors human-readable
 
@@ -20,7 +20,8 @@ Usage:
   pyright | pretty-py-errors [options]
   mypy . | pretty-py-errors [options]
   mypy -O json . | pretty-py-errors [options]
-  pretty-py-errors <file> [options]
+  pretty-py-errors <file>... [options]
+  pretty-py-errors - [options]            (read standard input)
 
 Options:
   --lang <code>       Language: en, zh-TW, zh-CN, ja, ko (default: from $LANG)
@@ -68,7 +69,7 @@ async function main(argv: string[]): Promise<number> {
   let hint = true;
   let showOriginal = false;
   let width = 60;
-  let file: string | undefined;
+  const files: string[] = [];
   let opt: { value: string | undefined } | undefined;
 
   while (args.length) {
@@ -91,35 +92,41 @@ async function main(argv: string[]): Promise<number> {
     else if ((opt = optionValue(a, "--width", args))) {
       width = Number(opt.value);
       if (!opt.value || !Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
-    } else if (!a.startsWith("-") && !file) file = a;
-    else if (!a.startsWith("-")) return fail(`unexpected argument: ${a}`);
+    } else if (a === "-" || !a.startsWith("-")) files.push(a);
     else {
       process.stderr.write(`Unknown option: ${a}\n\n${HELP}`);
       return 2;
     }
   }
 
-  if (!file && process.stdin.isTTY) {
+  if (files.length === 0 && process.stdin.isTTY) {
     process.stdout.write(HELP);
     return 0;
   }
 
-  let text: string;
-  try {
-    text = file ? readFileSync(file, "utf8") : await readStdin();
-  } catch (err) {
-    return fail(`cannot read ${file ?? "stdin"}: ${(err as Error).message}`);
-  }
-
   const envLang = (process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "en").split(".")[0];
   const locale = resolveLocale(lang, envLang);
-  const diagnostics = parseAny(text);
 
-  if (diagnostics === undefined) {
-    // Not checker output we understand: pass it through unchanged.
-    process.stdout.write(stripControlChars(text));
-    return 0;
+  // No file arguments means stdin; a lone `-` also means stdin.
+  const diagnostics: LocatedDiagnostic[] = [];
+  let recognized = false;
+  for (const source of files.length ? files : ["-"]) {
+    let text: string;
+    try {
+      text = source === "-" ? await readStdin() : readFileSync(source, "utf8");
+    } catch (err) {
+      return fail(`cannot read ${source === "-" ? "stdin" : source}: ${(err as Error).message}`);
+    }
+    const parsed = parseAny(text);
+    if (parsed === undefined) {
+      // Not checker output we understand: pass it through unchanged.
+      process.stdout.write(stripControlChars(text));
+    } else {
+      recognized = true;
+      diagnostics.push(...parsed);
+    }
   }
+  if (!recognized) return 0;
   if (diagnostics.length === 0) {
     process.stdout.write((color ? "\u001b[32m✔\u001b[0m" : "✔") + " No problems found\n");
     return 0;
