@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The VSIX shrank from about 760 KB to 51 KB: README screenshots, the translated READMEs and the lockfile are no longer bundled (the Marketplace links them on GitHub).
 - The CLI now requires Node.js 20 or newer (Node 18 reached end of life), and CI tests Node 20, 22 and 24 on Linux plus Node 22 on Windows.
 - `@vscode/vsce` is a pinned dev dependency, and CI packages the extension with `npm run package` instead of downloading `vsce` on every run.
 

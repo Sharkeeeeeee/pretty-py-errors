@@ -9,6 +9,14 @@ out/test/**
 **/*.ts
 tsconfig.json
 docs/*.svg
+# README images are rewritten to GitHub URLs by vsce; only the icon has to ship.
+docs/before.png
+docs/after.png
+docs/hover.png
+# The Marketplace shows README.md only; the translations are linked on GitHub.
+README.*.md
+package-lock.json
+.editorconfig
 CONTRIBUTING.md
 CODE_OF_CONDUCT.md
 SECURITY.md
