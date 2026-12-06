@@ -6,7 +6,7 @@ import { parseMessage, parseLine } from "../src/core/parse";
 import { prettyType } from "../src/core/prettyType";
 import { translateMessage, resolveLocale, LOCALES } from "../src/core/i18n";
 import { ruleHint, ruleTitle } from "../src/core/rules";
-import { toMarkdown, toAnsi, splitRule } from "../src/core/format";
+import { toMarkdown, toAnsi, splitRule, wrapText, displayWidth } from "../src/core/format";
 import { parseAny, parseMypy, parsePyrightJson, parsePyrightText } from "../src/core/inputs";
 import { ruleDocsUrl } from "../src/core/rules";
 
@@ -259,4 +259,26 @@ test("pyright text and JSON produce the same messages", () => {
 test("prettyType does not split unions inside string literals", () => {
   const out = prettyType("dict[str, Literal['aaaa | bbbb', 'cccccccccccccccccccc | dddddddddddddddddddd']]", 30);
   assert.ok(out.includes("'cccccccccccccccccccc | dddddddddddddddddddd'"), out);
+});
+
+test("wrapText never splits a backtick code span", () => {
+  const hint = "Guard it first: `if x is not None:` (or `assert x is not None`), then use `x.value` safely.";
+  for (const max of [20, 24, 30, 40]) {
+    const lines = wrapText(hint, max);
+    assert.ok(lines.length > 1);
+    for (const line of lines) assert.equal((line.match(/`/g) ?? []).length % 2, 0, `split span at width ${max}: ${line}`);
+    assert.equal(lines.join(" "), hint);
+  }
+});
+
+test("wrapText keeps CJK punctuation off the start of a line", () => {
+  for (const line of wrapText("先排除 None：`if x is not None:`（或 `assert x is not None`）。", 20)) {
+    assert.ok(!/^[，。：；、）！？」]/.test(line), line);
+  }
+});
+
+test("displayWidth counts emoji and CJK extension characters as two columns", () => {
+  assert.equal(displayWidth("a💡"), 3);
+  assert.equal(displayWidth("𠀀"), 2);
+  assert.equal(displayWidth("型別"), 4);
 });

@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added titles and hints for Pyright's `reportPossiblyUnboundVariable` rule name.
 - Plain-text Pyright output lost one level of nesting, so explanation trees were drawn one level too shallow.
 - Long unions were split inside string literals such as `Literal['a | b']`.
+- In the CLI, a fix hint wrapped in the middle of a `code span` printed stray backticks and lost its highlighting.
+- Emoji and CJK extension characters are now counted as two columns when wrapping terminal output.
 
 ### Security
 

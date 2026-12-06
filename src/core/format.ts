@@ -185,18 +185,30 @@ export function highlightType(text: string, color = true): string {
 const isWide = (cp: number) =>
   (cp >= 0x1100 && cp <= 0x115f) || (cp >= 0x2e80 && cp <= 0xa4cf) || (cp >= 0xac00 && cp <= 0xd7a3) ||
   (cp >= 0xf900 && cp <= 0xfaff) || (cp >= 0xfe30 && cp <= 0xfe4f) || (cp >= 0xff00 && cp <= 0xff60) ||
-  (cp >= 0xffe0 && cp <= 0xffe6);
+  (cp >= 0xffe0 && cp <= 0xffe6) || (cp >= 0x1f300 && cp <= 0x1f64f) || (cp >= 0x1f900 && cp <= 0x1f9ff) ||
+  (cp >= 0x20000 && cp <= 0x3fffd);
 
-/** Display width in terminal columns (CJK characters count as two). */
+/** Display width in terminal columns (CJK characters and emoji count as two). */
 export function displayWidth(text: string): number {
   let n = 0;
   for (const ch of text) n += isWide(ch.codePointAt(0)!) ? 2 : 1;
   return n;
 }
 
-/** Wraps prose to a column width, breaking at spaces or between CJK characters. */
+/** Stands in for a space inside a `code span` so that wrapping cannot split the span. */
+const SPAN_SPACE = "\ue000";
+
+/**
+ * Wraps prose to a column width, breaking at spaces or between CJK characters.
+ * Text inside backticks is never split, so the highlighting of `code spans`
+ * keeps working on every wrapped line.
+ */
 export function wrapText(text: string, max: number): string[] {
-  const tokens = text.match(/[\u2e80-\ua4cf\uff00-\uff60]|[^\s\u2e80-\ua4cf\uff00-\uff60]+|\s+/g) ?? [];
+  const protectedText = text.replace(/`[^`\n]*`/g, (span) => span.replace(/\s/g, SPAN_SPACE));
+  const tokens =
+    protectedText.match(
+      /[\u2e80-\ua4cf\uff00-\uff60\u{20000}-\u{3fffd}]|[^\s\u2e80-\ua4cf\uff00-\uff60\u{20000}-\u{3fffd}]+|\s+/gu,
+    ) ?? [];
   const lines: string[] = [];
   let line = "";
   for (const tok of tokens) {
@@ -211,7 +223,7 @@ export function wrapText(text: string, max: number): string[] {
     line += tok;
   }
   if (line.trim()) lines.push(line.trimEnd());
-  return lines;
+  return lines.map((l) => l.replaceAll(SPAN_SPACE, " "));
 }
 
 export interface AnsiOptions extends FormatOptions {
