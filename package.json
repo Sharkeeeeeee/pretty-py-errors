@@ -113,5 +113,9 @@
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.9.2",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10"
   }
 }
