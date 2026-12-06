@@ -156,6 +156,7 @@ pretty-py-errors report.json --lang ja
 | `--lang <code>` | Output language: `en`, `zh-TW`, `zh-CN`, `ja` or `ko`. Defaults to the `LANG` environment variable. |
 | `--no-color` | Disable colors. `NO_COLOR` is also respected. |
 | `--no-hint` | Hide fix hints. |
+| `--show-original` | Also print the original, untranslated message. |
 | `--width <n>` | Wrap long types at this width (default `60`). |
 | `-h, --help` | Show help. |
 

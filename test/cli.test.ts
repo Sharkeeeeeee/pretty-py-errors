@@ -95,3 +95,12 @@ test("reads a report from a file argument", async () => {
   assert.equal(r.code, 1);
   assert.match(r.stdout, /is invariant/);
 });
+
+test("--show-original prints the untranslated message below the translation", async () => {
+  const plain = await run(["--no-color", "--lang", "ja"], fixture("pyright.json"));
+  assert.doesNotMatch(plain.stdout, /original:/);
+  const r = await run(["--no-color", "--lang", "ja", "--show-original"], fixture("pyright.json"));
+  assert.equal(r.code, 1);
+  assert.match(r.stdout, /original:\n\s+Argument of type /);
+  assert.match(r.stdout, /引数の型が一致しません/);
+});

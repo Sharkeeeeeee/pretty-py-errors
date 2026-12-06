@@ -25,6 +25,7 @@ Options:
   --lang <code>       Language: en, zh-TW, zh-CN, ja, ko (default: from $LANG)
   --no-color          Disable colors (also honours NO_COLOR)
   --no-hint           Hide fix hints
+  --show-original     Also print the original, untranslated message
   --width <n>         Wrap long types at this width (default: 60)
   -h, --help          Show this help
 `;
@@ -51,6 +52,7 @@ async function main(argv: string[]): Promise<number> {
   let lang: string | undefined;
   let color = !process.env.NO_COLOR && process.stdout.isTTY === true;
   let hint = true;
+  let showOriginal = false;
   let width = 60;
   let file: string | undefined;
 
@@ -67,6 +69,7 @@ async function main(argv: string[]): Promise<number> {
     } else if (a === "--no-color") color = false;
     else if (a === "--color") color = true;
     else if (a === "--no-hint") hint = false;
+    else if (a === "--show-original") showOriginal = true;
     else if (a === "--width") {
       width = Number(args.shift());
       if (!Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
@@ -110,6 +113,7 @@ async function main(argv: string[]): Promise<number> {
       color,
       width,
       showHint: hint,
+      showOriginal,
       location: d.file ? stripControlChars(`${d.file}${d.line ? ":" + d.line : ""}${d.column ? ":" + d.column : ""}`) : undefined,
     }),
   );

@@ -288,5 +288,9 @@ export function toAnsi(input: DiagnosticInput, options: AnsiOptions = {}): strin
     );
   }
   if (d.docsUrl) out.push("  " + paint(c.dim, "📖 " + d.docsUrl));
+  if (options.showOriginal) {
+    out.push("  " + paint(c.dim, "original:"));
+    for (const l of d.original.split("\n")) out.push("    " + paint(c.dim + c.gray, l));
+  }
   return out.join("\n");
 }

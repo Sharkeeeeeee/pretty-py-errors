@@ -135,6 +135,7 @@ pretty-py-errors report.json
 | `--lang <code>` | 출력 언어: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`. 기본값은 `LANG` 환경 변수에서 판단합니다. |
 | `--no-color` | 색상을 끕니다. `NO_COLOR`도 지원합니다. |
 | `--no-hint` | 수정 힌트를 숨깁니다. |
+| `--show-original` | 원본(번역되지 않은) 메시지도 함께 표시합니다. |
 | `--width <n>` | 긴 형식의 줄바꿈 너비(기본값 `60`). |
 | `-h, --help` | 도움말을 표시합니다. |
 

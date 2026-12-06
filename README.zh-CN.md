@@ -135,6 +135,7 @@ pretty-py-errors report.json
 | `--lang <code>` | 输出语言：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`，默认根据 `LANG` 环境变量。 |
 | `--no-color` | 关闭颜色，也支持 `NO_COLOR`。 |
 | `--no-hint` | 不显示修复提示。 |
+| `--show-original` | 另外显示原始（未翻译）消息。 |
 | `--width <n>` | 长类型的换行宽度（默认 `60`）。 |
 | `-h, --help` | 显示帮助。 |
 
