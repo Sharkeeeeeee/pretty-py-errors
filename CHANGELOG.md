@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the CLI, a fix hint wrapped in the middle of a `code span` printed stray backticks and lost its highlighting.
 - Emoji and CJK extension characters are now counted as two columns when wrapping terminal output.
 
+### Changed
+
+- `@vscode/vsce` is a pinned dev dependency, and CI packages the extension with `npm run package` instead of downloading `vsce` on every run.
+
 ### Security
 
 - Fixed quadratic regular-expression backtracking (ReDoS) when stripping rule codes from messages with long whitespace runs.
