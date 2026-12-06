@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - Simplified Chinese (`zh-CN`), Japanese (`ja`) and Korean (`ko`) translations for all message patterns, rule titles and fix hints.
@@ -66,5 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rule titles, fix hints and links to the Pyright and mypy rule documentation.
 - Traditional Chinese (`zh-TW`) translations for more than 70 message patterns.
 
-[Unreleased]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sharkeeeeeee/pretty-py-errors/releases/tag/v0.1.0
