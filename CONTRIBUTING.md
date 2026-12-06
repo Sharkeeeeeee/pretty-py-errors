@@ -26,7 +26,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 ## Development Setup
 
-Requirements: Node.js 18+ and VS Code.
+Requirements: Node.js 20+ and VS Code.
 
 ```bash
 git clone https://github.com/Sharkeeeeeee/pretty-py-errors.git

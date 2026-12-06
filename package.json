@@ -33,7 +33,7 @@
   "icon": "docs/icon.png",
   "engines": {
     "vscode": "^1.85.0",
-    "node": ">=18"
+    "node": ">=20"
   },
   "activationEvents": [
     "onLanguage:python",

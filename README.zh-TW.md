@@ -114,7 +114,7 @@ npm install && npm run build
 npm link
 ```
 
-需要 Node.js 18 以上。
+需要 Node.js 20 以上。
 
 ## 使用方式
 

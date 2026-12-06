@@ -126,7 +126,7 @@ npm install && npm run build
 npm link            # makes `pretty-py-errors` available on your PATH
 ```
 
-Requires Node.js 18 or later.
+Requires Node.js 20 or later.
 
 ## Usage
 
