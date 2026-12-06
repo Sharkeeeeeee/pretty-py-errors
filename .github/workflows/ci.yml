@@ -37,9 +37,14 @@ jobs:
       - run: npm test
 
   vscode:
-    name: VS Code integration test
+    name: VS Code integration test (${{ matrix.vscode }})
     runs-on: ubuntu-latest
     needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest release and the oldest one that package.json's "engines.vscode" allows.
+        vscode: [stable, 1.85.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +55,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: xvfb-run -a npm run test:vscode
+        env:
+          VSCODE_VERSION: ${{ matrix.vscode }}
 
   package:
     name: Package extension
