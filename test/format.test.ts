@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parseMessage, parseLine } from "../src/core/parse";
 import { prettyType } from "../src/core/prettyType";
 import { translateMessage, resolveLocale, LOCALES } from "../src/core/i18n";
-import { ruleTitle } from "../src/core/rules";
+import { ruleHint, ruleTitle } from "../src/core/rules";
 import { toMarkdown, toAnsi, splitRule } from "../src/core/format";
 import { parseAny, parseMypy, parsePyrightJson, parsePyrightText } from "../src/core/inputs";
 import { ruleDocsUrl } from "../src/core/rules";
@@ -85,6 +85,19 @@ test("every locale has its own rule titles", () => {
   const titles = LOCALES.map((l) => ruleTitle("reportArgumentType", l));
   assert.equal(new Set(titles).size, LOCALES.length);
   assert.equal(ruleTitle("not-a-rule", "ja"), "型エラー");
+});
+
+test("common Pyright and mypy rules have a title and a hint in every locale", () => {
+  const rules = [
+    "reportOperatorIssue", "reportInvalidTypeForm", "reportUnusedCoroutine", "reportNoOverloadImplementation", "reportUnhashable",
+    "no-untyped-def", "call-overload", "valid-type", "type-arg", "unused-ignore", "no-any-return", "unreachable",
+  ];
+  for (const rule of rules) {
+    for (const locale of LOCALES) {
+      assert.notEqual(ruleTitle(rule, locale), ruleTitle("not-a-rule", locale), `${rule} (${locale}) has no title`);
+      assert.ok(ruleHint(rule, locale), `${rule} (${locale}) has no hint`);
+    }
+  }
 });
 
 test("splitRule handles both checkers", () => {
