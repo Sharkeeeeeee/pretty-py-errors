@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseMessage, parseLine } from "../src/core/parse";
 import { prettyType } from "../src/core/prettyType";
@@ -281,4 +281,15 @@ test("displayWidth counts emoji and CJK extension characters as two columns", ()
   assert.equal(displayWidth("a💡"), 3);
   assert.equal(displayWidth("𠀀"), 2);
   assert.equal(displayWidth("型別"), 4);
+});
+
+test("src/core and src/cli never import the vscode module", () => {
+  // The core and the CLI must run in plain Node (npm bin), where `vscode` does not exist.
+  const src = join(__dirname, "..", "..", "src");
+  for (const dir of ["core", "cli"]) {
+    for (const file of readdirSync(join(src, dir)).filter((f) => f.endsWith(".ts"))) {
+      const text = readFileSync(join(src, dir, file), "utf8");
+      assert.doesNotMatch(text, /from\s+["']vscode["']|require\(\s*["']vscode["']\s*\)/, `${dir}/${file} imports vscode`);
+    }
+  }
 });
