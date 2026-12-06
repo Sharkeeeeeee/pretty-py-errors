@@ -139,6 +139,7 @@ pretty-py-errors report.json
 | `--no-hint` | 不顯示修正提示。 |
 | `--show-original` | 另外顯示原始（未翻譯）訊息。 |
 | `--width <n>` | 長型別的換行寬度（預設 `60`）。 |
+| `--inline-limit <n>` | 超過這個字元數的型別會獨立成一行顯示（預設 `40`）。 |
 | `-v, --version` | 顯示版本。 |
 | `-h, --help` | 顯示說明。 |
 

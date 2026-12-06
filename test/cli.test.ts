@@ -142,3 +142,18 @@ test("a file that is not checker output is passed through next to a real report"
   assert.equal(r.code, 0);
   assert.equal(r.stdout, "hello world\n");
 });
+
+test("--inline-limit controls when long types move to their own lines", async () => {
+  const input = JSON.stringify({
+    generalDiagnostics: [
+      { file: "a.py", severity: "error", rule: "reportAssignmentType", range: { start: { line: 0, character: 0 } }, message: 'Type "dict[str, int]" is not assignable to declared type "list[str]"' },
+    ],
+  });
+  const inline = await run(["--no-color"], input);
+  assert.match(inline.stdout, /"dict\[str, int\]"/);
+  const split = await run(["--no-color", "--inline-limit", "5"], input);
+  assert.doesNotMatch(split.stdout, /"dict\[str, int\]"/);
+  assert.match(split.stdout, /│ dict\[str, int\]/);
+  assert.equal((await run(["--inline-limit=0"])).code, 2);
+  assert.equal((await run(["--inline-limit", "x"])).code, 2);
+});

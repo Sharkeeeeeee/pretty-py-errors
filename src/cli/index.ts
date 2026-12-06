@@ -29,6 +29,7 @@ Options:
   --no-hint           Hide fix hints
   --show-original     Also print the original, untranslated message
   --width <n>         Wrap long types at this width (default: 60)
+  --inline-limit <n>  Show types longer than this on their own lines (default: 40)
   -v, --version       Show the version
   -h, --help          Show this help
 `;
@@ -69,6 +70,7 @@ async function main(argv: string[]): Promise<number> {
   let hint = true;
   let showOriginal = false;
   let width = 60;
+  let inlineLimit = 40;
   const files: string[] = [];
   let opt: { value: string | undefined } | undefined;
 
@@ -92,6 +94,9 @@ async function main(argv: string[]): Promise<number> {
     else if ((opt = optionValue(a, "--width", args))) {
       width = Number(opt.value);
       if (!opt.value || !Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
+    } else if ((opt = optionValue(a, "--inline-limit", args))) {
+      inlineLimit = Number(opt.value);
+      if (!opt.value || !Number.isInteger(inlineLimit) || inlineLimit < 1) return fail("--inline-limit must be a positive integer");
     } else if (a === "-" || !a.startsWith("-")) files.push(a);
     else {
       process.stderr.write(`Unknown option: ${a}\n\n${HELP}`);
@@ -137,6 +142,7 @@ async function main(argv: string[]): Promise<number> {
       locale,
       color,
       width,
+      inlineLimit,
       showHint: hint,
       showOriginal,
       location: d.file ? stripControlChars(`${d.file}${d.line ? ":" + d.line : ""}${d.column ? ":" + d.column : ""}`) : undefined,

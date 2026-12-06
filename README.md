@@ -158,6 +158,7 @@ pretty-py-errors report.json --lang ja
 | `--no-hint` | Hide fix hints. |
 | `--show-original` | Also print the original, untranslated message. |
 | `--width <n>` | Wrap long types at this width (default `60`). |
+| `--inline-limit <n>` | Show types longer than this many characters on their own lines (default `40`). |
 | `-v, --version` | Show the version. |
 | `-h, --help` | Show help. |
 
