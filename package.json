@@ -45,12 +45,12 @@
   },
   "contributes": {
     "configuration": {
-      "title": "Pretty Python Errors",
+      "title": "%config.title%",
       "properties": {
         "prettyPyErrors.enable": {
           "type": "boolean",
           "default": true,
-          "description": "Show prettified Pyright / Pylance / mypy errors on hover."
+          "description": "%config.enable.description%"
         },
         "prettyPyErrors.language": {
           "type": "string",
@@ -63,7 +63,7 @@
             "ko"
           ],
           "enumDescriptions": [
-            "Follow the VS Code display language",
+            "%config.language.auto%",
             "English",
             "繁體中文",
             "简体中文",
@@ -71,27 +71,27 @@
             "한국어"
           ],
           "default": "auto",
-          "description": "Language for titles, hints and translated messages."
+          "description": "%config.language.description%"
         },
         "prettyPyErrors.showHints": {
           "type": "boolean",
           "default": true,
-          "description": "Show a short hint on how to fix common errors."
+          "description": "%config.showHints.description%"
         },
         "prettyPyErrors.showOriginal": {
           "type": "boolean",
           "default": false,
-          "description": "Also show the original, untranslated message under each prettified error."
+          "description": "%config.showOriginal.description%"
         },
         "prettyPyErrors.inlineTypeLimit": {
           "type": "number",
           "default": 40,
-          "description": "Types longer than this many characters are shown as a separate, formatted code block."
+          "description": "%config.inlineTypeLimit.description%"
         },
         "prettyPyErrors.typeWidth": {
           "type": "number",
           "default": 60,
-          "description": "Wrap long types at this width."
+          "description": "%config.typeWidth.description%"
         }
       }
     }

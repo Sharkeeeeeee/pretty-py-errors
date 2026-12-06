@@ -293,3 +293,16 @@ test("src/core and src/cli never import the vscode module", () => {
     }
   }
 });
+
+test("every %key% in package.json is translated in all package.nls files", () => {
+  const root = join(__dirname, "..", "..");
+  const pkg = readFileSync(join(root, "package.json"), "utf8");
+  const used = [...pkg.matchAll(/"%([^%"]+)%"/g)].map((m) => m[1]);
+  assert.ok(used.length > 0);
+  const files = ["package.nls.json", "package.nls.zh-tw.json", "package.nls.zh-cn.json", "package.nls.ja.json", "package.nls.ko.json"];
+  for (const file of files) {
+    const strings = JSON.parse(readFileSync(join(root, file), "utf8")) as Record<string, string>;
+    assert.deepEqual(Object.keys(strings).sort(), [...new Set(used)].sort(), `${file} does not match the keys used by package.json`);
+    for (const [key, value] of Object.entries(strings)) assert.ok(value.trim(), `${file}: ${key} is empty`);
+  }
+});

@@ -1,0 +1,10 @@
+{
+  "config.title": "Pretty Python Errors",
+  "config.enable.description": "在鼠标悬停时显示美化后的 Pyright / Pylance / mypy 错误。",
+  "config.language.description": "标题、提示和翻译消息所使用的语言。",
+  "config.language.auto": "跟随 VS Code 的显示语言",
+  "config.showHints.description": "对常见错误显示简短的修复提示。",
+  "config.showOriginal.description": "在每个美化后的错误下方另外显示原始（未翻译）消息。",
+  "config.inlineTypeLimit.description": "超过这个字符数的类型会显示为独立、已排版的代码块。",
+  "config.typeWidth.description": "长类型在这个宽度换行。"
+}

@@ -1,0 +1,10 @@
+{
+  "config.title": "Pretty Python Errors",
+  "config.enable.description": "Show prettified Pyright / Pylance / mypy errors on hover.",
+  "config.language.description": "Language for titles, hints and translated messages.",
+  "config.language.auto": "Follow the VS Code display language",
+  "config.showHints.description": "Show a short hint on how to fix common errors.",
+  "config.showOriginal.description": "Also show the original, untranslated message under each prettified error.",
+  "config.inlineTypeLimit.description": "Types longer than this many characters are shown as a separate, formatted code block.",
+  "config.typeWidth.description": "Wrap long types at this width."
+}

@@ -1,0 +1,10 @@
+{
+  "config.title": "Pretty Python Errors",
+  "config.enable.description": "마우스를 올리면 보기 좋게 정리된 Pyright / Pylance / mypy 오류를 표시합니다.",
+  "config.language.description": "제목, 힌트, 번역된 메시지에 사용할 언어입니다.",
+  "config.language.auto": "VS Code 표시 언어를 따릅니다",
+  "config.showHints.description": "자주 발생하는 오류에 대해 수정 방법에 대한 짧은 힌트를 표시합니다.",
+  "config.showOriginal.description": "정리된 각 오류 아래에 원본(번역되지 않은) 메시지도 함께 표시합니다.",
+  "config.inlineTypeLimit.description": "이 글자 수를 넘는 형식은 별도의 서식이 적용된 코드 블록으로 표시합니다.",
+  "config.typeWidth.description": "긴 형식을 이 너비에서 줄바꿈합니다."
+}

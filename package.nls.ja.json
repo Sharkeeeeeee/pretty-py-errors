@@ -1,0 +1,10 @@
+{
+  "config.title": "Pretty Python Errors",
+  "config.enable.description": "ホバー時に整形した Pyright / Pylance / mypy のエラーを表示します。",
+  "config.language.description": "タイトル、ヒント、翻訳メッセージの言語。",
+  "config.language.auto": "VS Code の表示言語に従います",
+  "config.showHints.description": "よくあるエラーに対して、修正方法の短いヒントを表示します。",
+  "config.showOriginal.description": "整形した各エラーの下に、元の（未翻訳の）メッセージも表示します。",
+  "config.inlineTypeLimit.description": "この文字数を超える型は、独立した整形済みコードブロックとして表示します。",
+  "config.typeWidth.description": "長い型をこの幅で折り返します。"
+}

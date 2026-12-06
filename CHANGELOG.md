@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Simplified Chinese (`zh-CN`), Japanese (`ja`) and Korean (`ko`) translations for all message patterns, rule titles and fix hints.
 - Automatic locale detection for `zh-CN`, `ja` and `ko` from the VS Code display language and `$LANG`.
+- The settings page is localized (`package.nls.*.json`) in Traditional and Simplified Chinese, Japanese and Korean.
 - Localized READMEs in Simplified Chinese, Japanese and Korean.
 - CLI support for `mypy -O json`, `mypy --pretty` and `--show-error-end` output.
 - The CLI prints `✔ No problems found` for clean Pyright and mypy reports.
