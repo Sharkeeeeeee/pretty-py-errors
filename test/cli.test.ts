@@ -157,3 +157,14 @@ test("--inline-limit controls when long types move to their own lines", async ()
   assert.equal((await run(["--inline-limit=0"])).code, 2);
   assert.equal((await run(["--inline-limit", "x"])).code, 2);
 });
+
+test("--fail-on-warning turns warnings into exit code 1", async () => {
+  const input = JSON.stringify({
+    generalDiagnostics: [
+      { file: "a.py", severity: "warning", rule: "reportUnusedImport", range: { start: { line: 0, character: 0 } }, message: 'Import "os" is not accessed' },
+    ],
+  });
+  assert.equal((await run(["--no-color"], input)).code, 0);
+  assert.equal((await run(["--no-color", "--fail-on-warning"], input)).code, 1);
+  assert.equal((await run(["--no-color", "--fail-on-warning"], "Success: no issues found in 1 source file\n")).code, 0);
+});

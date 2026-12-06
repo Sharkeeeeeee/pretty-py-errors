@@ -137,6 +137,7 @@ pretty-py-errors report.json
 | `--lang <code>` | 輸出語言：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`，預設依照 `LANG` 環境變數。 |
 | `--no-color` | 關閉顏色，也支援 `NO_COLOR`。 |
 | `--no-hint` | 不顯示修正提示。 |
+| `--fail-on-warning` | 有警告時也以結束碼 `1` 結束。 |
 | `--show-original` | 另外顯示原始（未翻譯）訊息。 |
 | `--width <n>` | 長型別的換行寬度（預設 `60`）。 |
 | `--inline-limit <n>` | 超過這個字元數的型別會獨立成一行顯示（預設 `40`）。 |

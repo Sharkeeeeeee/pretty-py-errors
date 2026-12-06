@@ -27,6 +27,7 @@ Options:
   --lang <code>       Language: en, zh-TW, zh-CN, ja, ko (default: from $LANG)
   --no-color          Disable colors (also honours NO_COLOR)
   --no-hint           Hide fix hints
+  --fail-on-warning   Exit with code 1 when there are warnings, too
   --show-original     Also print the original, untranslated message
   --width <n>         Wrap long types at this width (default: 60)
   --inline-limit <n>  Show types longer than this on their own lines (default: 40)
@@ -69,6 +70,7 @@ async function main(argv: string[]): Promise<number> {
   let color = !process.env.NO_COLOR && process.stdout.isTTY === true;
   let hint = true;
   let showOriginal = false;
+  let failOnWarning = false;
   let width = 60;
   let inlineLimit = 40;
   const files: string[] = [];
@@ -91,6 +93,7 @@ async function main(argv: string[]): Promise<number> {
     else if (a === "--color") color = true;
     else if (a === "--no-hint") hint = false;
     else if (a === "--show-original") showOriginal = true;
+    else if (a === "--fail-on-warning") failOnWarning = true;
     else if ((opt = optionValue(a, "--width", args))) {
       width = Number(opt.value);
       if (!opt.value || !Number.isInteger(width) || width < 20) return fail("--width must be an integer of at least 20");
@@ -151,7 +154,7 @@ async function main(argv: string[]): Promise<number> {
   process.stdout.write(blocks.join("\n\n") + "\n");
   const errors = diagnostics.filter((d) => d.severity === "error").length;
   process.stdout.write(`\n${errors} error(s), ${diagnostics.length - errors} other\n`);
-  return errors > 0 ? 1 : 0;
+  return errors > 0 || (failOnWarning && diagnostics.some((d) => d.severity === "warning")) ? 1 : 0;
 }
 
 // Exit quietly when piped into `head` and the like.

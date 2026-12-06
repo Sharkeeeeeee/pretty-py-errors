@@ -135,6 +135,7 @@ pretty-py-errors report.json
 | `--lang <code>` | 出力言語: `en`、`zh-TW`、`zh-CN`、`ja`、`ko`。既定値は環境変数 `LANG` から判定します。 |
 | `--no-color` | 色を無効化します。`NO_COLOR` にも対応しています。 |
 | `--no-hint` | 修正ヒントを表示しません。 |
+| `--fail-on-warning` | 警告がある場合も終了コード `1` で終了します。 |
 | `--show-original` | 元の（未翻訳の）メッセージも表示します。 |
 | `--width <n>` | 長い型を折り返す幅（既定値 `60`）。 |
 | `--inline-limit <n>` | この文字数を超える型は独立した行で表示します（既定値 `40`）。 |
