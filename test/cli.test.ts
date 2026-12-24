@@ -195,9 +195,13 @@ test("several files are merged into one report and `-` reads stdin", async () =>
 });
 
 test("a file that is not checker output is passed through next to a real report", async () => {
-  const r = await run(["--no-color", "-"], "hello world\n");
-  assert.equal(r.code, 0);
-  assert.equal(r.stdout, "hello world\n");
+  const report = join(root, "test", "fixtures", "pyright.json");
+  for (const files of [["-", report], [report, "-"]]) {
+    const r = await run(["--no-color", ...files], "hello world\n");
+    assert.equal(r.code, 1);
+    assert.match(r.stdout, /^hello world\n/);
+    assert.match(r.stdout, /10 error\(s\)/);
+  }
 });
 
 test("--inline-limit controls when long types move to their own lines", async () => {
