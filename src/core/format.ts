@@ -167,7 +167,7 @@ const KEYWORDS = new Set(["None", "True", "False", "Literal", "Callable", "Typed
 export function highlightType(text: string, color = true): string {
   if (!color) return text;
   return text.replace(
-    /('[^']*'|"[^"]*")|(\b\d+\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)|([\[\](){}|,]|->)/g,
+    /('(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?)|(\b\d+\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)|([\[\](){}|,]|->)/g,
     (m, str, num, ident, punct) => {
       if (str) return c.green + str + c.reset;
       if (num) return c.yellow + num + c.reset;
