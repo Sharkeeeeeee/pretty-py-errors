@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { decodeReport } from "../src/core/inputs";
 
 const root = join(__dirname, "..", "..");
 const cli = join(root, "out", "src", "cli", "index.js");
@@ -15,7 +17,7 @@ interface Result {
 }
 
 /** Runs the CLI, feeding stdin slowly in chunks the way a real `pyright | pretty-py-errors` pipe does. */
-function run(args: string[], input?: string, env: Record<string, string> = {}): Promise<Result> {
+function run(args: string[], input?: string | Buffer, env: Record<string, string> = {}): Promise<Result> {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [cli, ...args], {
       env: { ...process.env, LANG: "en_US.UTF-8", LC_ALL: "", ...env },
@@ -30,7 +32,9 @@ function run(args: string[], input?: string, env: Record<string, string> = {}): 
       child.stdin.end();
       return;
     }
-    const chunks = input.match(/[\s\S]{1,200}/g) ?? [""];
+    const bytes = Buffer.from(input as string);
+    const chunks: Buffer[] = [];
+    for (let at = 0; at < bytes.length; at += 201) chunks.push(bytes.subarray(at, at + 201));
     let i = 0;
     const next = () => {
       if (i < chunks.length) {
@@ -71,6 +75,50 @@ test("unrecognised input is passed through", async () => {
   const r = await run(["--no-color"], "hello world\n");
   assert.equal(r.code, 0);
   assert.equal(r.stdout, "hello world\n");
+});
+
+/** The same text as PowerShell and other Windows tools may save it, with a byte order mark. */
+function withByteOrderMark(text: string): Record<string, Buffer> {
+  const utf16le = Buffer.from("\ufeff" + text, "utf16le");
+  return {
+    "utf-8": Buffer.from("\ufeff" + text, "utf8"),
+    "utf-16le": utf16le,
+    "utf-16be": Buffer.from(utf16le).swap16(),
+  };
+}
+
+test("decodeReport reads every encoding with a byte order mark, and plain UTF-8", () => {
+  for (const name of ["pyright.json", "pyright.txt", "mypy.txt", "mypy.jsonl"]) {
+    const text = fixture(name).replaceAll("sample.py", "範例.py");
+    assert.match(text, /範例\.py/, name);
+    assert.equal(decodeReport(Buffer.from(text, "utf8")), text, name);
+    for (const [encoding, bytes] of Object.entries(withByteOrderMark(text))) {
+      assert.equal(decodeReport(bytes), text, `${encoding}: ${name}`);
+    }
+  }
+  assert.equal(decodeReport(Buffer.alloc(0)), "");
+});
+
+test("the CLI reads files and stdin with a byte order mark (PowerShell redirection)", async () => {
+  const text = JSON.stringify({
+    generalDiagnostics: [{ file: "範例.py", severity: "error", message: 'Import "os" is not accessed' }],
+  });
+  const dir = mkdtempSync(join(tmpdir(), "pretty-py-errors-"));
+  try {
+    const expected = await run(["--no-color"], text);
+    assert.equal(expected.code, 1);
+    assert.match(expected.stdout, /範例\.py/);
+    await Promise.all(
+      Object.entries(withByteOrderMark(text)).map(async ([encoding, bytes]) => {
+        const file = join(dir, `${encoding}.json`);
+        writeFileSync(file, bytes);
+        assert.deepEqual(await run(["--no-color", file]), expected, `${encoding} file`);
+        assert.deepEqual(await run(["--no-color"], bytes), expected, `${encoding} stdin`);
+      }),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("language comes from --lang or $LANG", async () => {
