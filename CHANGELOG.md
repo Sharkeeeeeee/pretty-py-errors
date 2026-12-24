@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reports with a byte order mark (UTF-8, UTF-16 LE and UTF-16 BE) are now read correctly, such as `pyright --outputjson > report.json` in Windows PowerShell 5.1.
 - Clean basedpyright (`0 notes`) and `mypy -O json` (a blank line) output is now recognised as a clean report.
 - The "can be `None`" hint is no longer shown when `None` is the expected type or the only value, such as `return 1` in a `-> None` function or `x: int = None`. The hint of the rule is shown instead.
+- Types with quotes inside a string literal, such as `Literal['say "hi"']` and `Literal["it's"]`, are no longer cut in half, and messages that contain them are translated.
 
 ## [0.2.0] - 2026-12-06
 
