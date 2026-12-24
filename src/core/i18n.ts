@@ -3,6 +3,8 @@
  * Quoted parts ("...") are kept verbatim so they are still rendered as code.
  */
 
+import { parseLine } from "./parse";
+
 export type Locale = "en" | "zh-TW" | "zh-CN" | "ja" | "ko";
 export type TranslatedLocale = Exclude<Locale, "en">;
 
@@ -434,11 +436,17 @@ const PATTERNS: Pattern[] = [
 /** Number of message patterns translated for every non-English locale. */
 export const PATTERN_COUNT = PATTERNS.length;
 
+/** Stands in for a double quote inside a quoted part, such as `"Literal['say "hi"']"`, which QQ cannot match. */
+const INNER_QUOTE = "\ue001";
+
 /** Translates one line (without leading indentation). Unknown lines are returned unchanged. */
 export function translateLine(line: string, locale: Locale): string {
   if (locale === "en") return line;
+  const masked = parseLine(line)
+    .map((s) => (s.kind === "code" ? `"${s.text.replaceAll('"', INNER_QUOTE)}"` : s.text))
+    .join("");
   for (const [pattern, translations] of PATTERNS) {
-    if (pattern.test(line)) return line.replace(pattern, translations[locale]);
+    if (pattern.test(masked)) return masked.replace(pattern, translations[locale]).replaceAll(INNER_QUOTE, '"');
   }
   return line;
 }

@@ -21,6 +21,50 @@ test("parseLine splits quoted code", () => {
   ]);
 });
 
+test("parseLine keeps string literals with quotes inside Literal[...] together", () => {
+  // Real Pyright and mypy output: the inner quotes are not escaped.
+  const types = [
+    `Literal['say "hi"', 'it\\'s']`,
+    `Literal['say "hi"', "it's"]`,
+    `Literal['both \\' and "']`,
+    `Literal['end\\\\']`,
+    `Literal['a "] b']`,
+    `Literal[b"x\\"y", b"z'"]`,
+    `dict[str, list[Literal["it's a long one", 'another "long" one']]] | None`,
+  ];
+  for (const type of types) {
+    assert.deepEqual(parseLine(`Type "${type}" is not assignable to type "int"`), [
+      { kind: "text", text: "Type " },
+      { kind: "code", text: type },
+      { kind: "text", text: " is not assignable to type " },
+      { kind: "code", text: "int" },
+    ]);
+  }
+});
+
+test("parseLine falls back to plain quotes when a Literal is not closed", () => {
+  const code = (line: string) => parseLine(line).filter((s) => s.kind === "code").map((s) => s.text);
+  assert.deepEqual(code('"[" was not closed, expected "]"'), ["[", "]"]);
+  assert.deepEqual(code('"Literal[" and "int"'), ["Literal[", "int"]);
+  assert.deepEqual(code('Empty "" then "a"'), [" then "]);
+  assert.deepEqual(code('No closing "quote'), []);
+});
+
+test("parseLine is linear on many unclosed literals", () => {
+  const start = Date.now();
+  parseLine('"' + "Literal[".repeat(200_000));
+  parseLine('"Literal[" '.repeat(100_000));
+  assert.ok(Date.now() - start < 1000);
+});
+
+test("messages with quotes inside a literal are translated and rendered whole", () => {
+  const type = `Literal['say "hi"', "it's"]`;
+  const message = `Type "${type}" is not assignable to declared type "int"`;
+  assert.equal(translateMessage(message, "zh-TW"), `型別 "${type}" 無法指派給宣告的型別 "int"`);
+  assert.equal(translateMessage(`Brand new "${type}"`, "zh-TW"), `Brand new "${type}"`);
+  assert.ok(toMarkdown({ checker: "pyright", message }).includes(`Type \`${type}\` is not`));
+});
+
 test("parseMessage keeps pyright nesting depth", () => {
   const lines = parseMessage('Top "A"\n  Middle "B"\n    Deep "C"');
   assert.deepEqual(lines.map((l) => l.depth), [0, 1, 2]);
