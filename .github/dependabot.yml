@@ -12,3 +12,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: build
+    ignore:
+      # Must not be newer than "engines.vscode" in package.json, or vsce refuses to package.
+      - dependency-name: "@types/vscode"
