@@ -9,6 +9,18 @@ export interface LocatedDiagnostic extends DiagnosticInput {
 
 type Severity = NonNullable<DiagnosticInput["severity"]>;
 
+/**
+ * Decodes a report. Windows PowerShell 5.1 writes UTF-16 with a byte order mark
+ * for `pyright --outputjson > report.json`, and other tools write UTF-8 with one.
+ * The mark selects the encoding and is removed; without a mark the text is UTF-8.
+ */
+export function decodeReport(bytes: Uint8Array): string {
+  let encoding = "utf-8";
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) encoding = "utf-16le";
+  else if (bytes[0] === 0xfe && bytes[1] === 0xff) encoding = "utf-16be";
+  return new TextDecoder(encoding).decode(bytes);
+}
+
 function normalizeSeverity(s: string): Severity {
   if (s === "warning") return "warning";
   if (s === "note" || s === "information") return "information";

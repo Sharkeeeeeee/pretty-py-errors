@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { stripControlChars, toAnsi } from "../core/format";
 import { resolveLocale } from "../core/i18n";
-import { parseAny, type LocatedDiagnostic } from "../core/inputs";
+import { decodeReport, parseAny, type LocatedDiagnostic } from "../core/inputs";
 
 const HELP = `pretty-py-errors — make Python type errors human-readable
 
@@ -58,10 +58,10 @@ function fail(message: string): number {
  * Reads all of stdin. `readFileSync(0)` fails with EAGAIN when stdin is a
  * non-blocking pipe (e.g. `pyright | pretty-py-errors`), so read it as a stream.
  */
-async function readStdin(): Promise<string> {
+async function readStdin(): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -121,7 +121,7 @@ async function main(argv: string[]): Promise<number> {
   for (const source of files.length ? files : ["-"]) {
     let text: string;
     try {
-      text = source === "-" ? await readStdin() : readFileSync(source, "utf8");
+      text = decodeReport(source === "-" ? await readStdin() : readFileSync(source));
     } catch (err) {
       return fail(`cannot read ${source === "-" ? "stdin" : source}: ${(err as Error).message}`);
     }

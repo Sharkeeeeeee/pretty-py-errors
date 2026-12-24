@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Reports with a byte order mark (UTF-8, UTF-16 LE and UTF-16 BE) are now read correctly, such as `pyright --outputjson > report.json` in Windows PowerShell 5.1.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
