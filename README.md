@@ -163,7 +163,7 @@ pretty-py-errors report.json --lang ja
 | `-v, --version` | Show the version. |
 | `-h, --help` | Show help. |
 
-The CLI exits with code `1` when at least one error is found and `0` for a clean report, so it can be used in CI and pre-commit hooks. Invalid arguments exit with code `2`.
+The CLI exits with code `1` when at least one error is found and `0` for a clean report, so it can be used in CI and pre-commit hooks. Invalid arguments, and input that is empty or not checker output (for example because the checker crashed), exit with code `2`. `mypy --no-error-summary` prints nothing for clean code, so leave that flag out.
 
 ## Configuration
 

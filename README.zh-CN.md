@@ -142,7 +142,7 @@ pretty-py-errors report.json
 | `-v, --version` | 显示版本。 |
 | `-h, --help` | 显示帮助。 |
 
-存在错误时 CLI 以退出码 `1` 结束，没有问题时以 `0` 结束，可直接用于 CI 和 pre-commit hook。参数错误时以退出码 `2` 结束。
+存在错误时 CLI 以退出码 `1` 结束，没有问题时以 `0` 结束，可直接用于 CI 和 pre-commit hook。参数错误，或输入为空、不是类型检查器的输出时（例如检查器崩溃），以退出码 `2` 结束。`mypy --no-error-summary` 在没有问题时不会输出任何内容，请不要加上这个参数。
 
 ## 配置
 

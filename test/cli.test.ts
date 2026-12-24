@@ -80,10 +80,25 @@ test("clean reports print a success line and exit 0", async () => {
   }
 });
 
-test("unrecognised input is passed through", async () => {
+test("unrecognised input is passed through and exits 2", async () => {
   const r = await run(["--no-color"], "hello world\n");
-  assert.equal(r.code, 0);
+  assert.equal(r.code, 2);
   assert.equal(r.stdout, "hello world\n");
+  assert.match(r.stderr, /stdin is not Pyright or mypy output/);
+});
+
+test("a checker that failed to run is not reported as success", async () => {
+  // `pyright --outputjson missing.py` writes only to stderr.
+  const empty = await run(["--no-color"], "");
+  assert.equal(empty.code, 2);
+  assert.equal(empty.stdout, "");
+  assert.match(empty.stderr, /stdin is empty/);
+
+  // `mypy missing.py` prints the reason to stderr and only this line to stdout.
+  const summary = "Found 1 error in 1 file (errors prevented further checking)\n";
+  const mypy = await run(["--no-color"], summary);
+  assert.equal(mypy.code, 2);
+  assert.equal(mypy.stdout, summary);
 });
 
 /** The same text as PowerShell and other Windows tools may save it, with a byte order mark. */
@@ -198,10 +213,16 @@ test("a file that is not checker output is passed through next to a real report"
   const report = join(root, "test", "fixtures", "pyright.json");
   for (const files of [["-", report], [report, "-"]]) {
     const r = await run(["--no-color", ...files], "hello world\n");
-    assert.equal(r.code, 1);
+    assert.equal(r.code, 2);
     assert.match(r.stdout, /^hello world\n/);
     assert.match(r.stdout, /10 error\(s\)/);
+    assert.match(r.stderr, /stdin is not Pyright or mypy output/);
   }
+
+  // A clean report does not hide the unreadable one either.
+  const clean = await run(["--no-color", "-", join(root, "package.json")], "Success: no issues found in 1 source file\n");
+  assert.equal(clean.code, 2);
+  assert.doesNotMatch(clean.stdout, /No problems found/);
 });
 
 test("--inline-limit controls when long types move to their own lines", async () => {
