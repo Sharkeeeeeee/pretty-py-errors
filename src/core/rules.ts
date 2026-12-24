@@ -432,15 +432,39 @@ export function ruleTitle(rule: string | undefined, locale: Locale): string {
   return ruleInfo(rule)?.title[locale] || FALLBACK_TITLE[locale];
 }
 
+/** Messages about using a value that turned out to be None. Pyright may indent nested lines with no-break spaces. */
+const NONE_USED = [
+  /^Object of type "None" /, // Pyright: subscript, call, iteration, `with`
+  / is not a known attribute of "None"/,
+  /^[^\S\n]*Operator "[^"\n]+" not supported for .*"None"/m, // may be on a nested line
+  /^Item "None" of "/, // mypy
+  /^"None" not callable/,
+  /^Unsupported .*operand types? for .*"None"/,
+];
+
+/**
+ * True when narrowing with `is not None` would fix the error. Mentioning "None" is
+ * not enough: it is the wrong advice when None is the expected type (`return 1` in
+ * a `-> None` function) or the only value there is (`x: int = None`).
+ */
+function valueMayBeNone(message: string): boolean {
+  if (NONE_USED.some((pattern) => pattern.test(message))) return true;
+  // An optional value was passed or assigned, and its None member is what does not fit.
+  return (
+    /^(?:Argument of type|Type) ".* \| None" (?:cannot be assigned|is not assignable) to /.test(message) &&
+    /^[^\S\n]*(?:Type )?"None" is (?:not assignable to|incompatible with) /m.test(message)
+  );
+}
+
 /** Hints triggered by what the message says, which beat the generic per-rule hint. */
-const MESSAGE_HINTS: Array<[RegExp, Text]> = [
-  [/is invariant/, H.invariant],
-  [/is possibly unbound/, H.unbound],
-  [/"None"/, H.maybeNone],
+const MESSAGE_HINTS: Array<[(message: string) => boolean, Text]> = [
+  [(message) => message.includes("is invariant"), H.invariant],
+  [(message) => message.includes("is possibly unbound"), H.unbound],
+  [valueMayBeNone, H.maybeNone],
 ];
 
 export function ruleHint(rule: string | undefined, locale: Locale, message = ""): string | undefined {
-  for (const [pattern, hint] of MESSAGE_HINTS) if (pattern.test(message)) return hint[locale];
+  for (const [matches, hint] of MESSAGE_HINTS) if (matches(message)) return hint[locale];
   return ruleInfo(rule)?.hint?.[locale];
 }
 
