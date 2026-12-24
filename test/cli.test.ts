@@ -64,10 +64,19 @@ test("reads pyright text, mypy text and mypy JSON lines", async () => {
 
 test("clean reports print a success line and exit 0", async () => {
   const clean = JSON.stringify({ version: "1", generalDiagnostics: [], summary: { errorCount: 0 } });
-  for (const input of [clean, "0 errors, 0 warnings, 0 informations \n", "Success: no issues found in 1 source file\n"]) {
+  const inputs = [
+    clean,
+    "0 errors, 0 warnings, 0 informations \n",
+    "0 errors, 0 warnings, 0 notes\n", // basedpyright
+    "Success: no issues found in 1 source file\n",
+    "\n", // mypy -O json
+    "\r\n",
+  ];
+  for (const input of inputs) {
     const r = await run(["--no-color"], input);
-    assert.equal(r.code, 0);
+    assert.equal(r.code, 0, JSON.stringify(input));
     assert.equal(r.stdout, "✔ No problems found\n");
+    assert.equal(r.stderr, "");
   }
 });
 

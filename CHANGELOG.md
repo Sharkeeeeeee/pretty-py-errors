@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Reports with a byte order mark (UTF-8, UTF-16 LE and UTF-16 BE) are now read correctly, such as `pyright --outputjson > report.json` in Windows PowerShell 5.1.
+- Clean basedpyright (`0 notes`) and `mypy -O json` (a blank line) output is now recognised as a clean report.
 
 ## [0.2.0] - 2026-12-06
 

@@ -183,18 +183,24 @@ export function parseMypyJsonLines(text: string): LocatedDiagnostic[] | undefine
   return result;
 }
 
+// Pyright ends with "0 informations", basedpyright with "0 notes".
+const PYRIGHT_SUMMARY = /^\d+ errors?, \d+ warnings?, \d+ (informations?|notes?)$/;
+
 /**
  * Detects the format and parses it. Returns `undefined` when the input is not
  * checker output we recognise, and an empty array for a clean report.
  */
 export function parseAny(text: string): LocatedDiagnostic[] | undefined {
+  // A clean `mypy -O json` run prints a single blank line. No output at all is
+  // different: that is what a checker that failed to start leaves behind.
+  if (text.length > 0 && !text.trim()) return [];
   const json = parsePyrightJson(text);
   if (json) return json;
   const mypyJson = parseMypyJsonLines(text);
   if (mypyJson) return mypyJson;
   const lines = text.split(/\r?\n/);
   if (lines.some((l) => PYRIGHT_LINE.test(l))) return parsePyrightText(text);
-  if (lines.some((l) => /^\d+ errors?, \d+ warnings?, \d+ informations?\s*$/.test(l.trim()))) return [];
+  if (lines.some((l) => PYRIGHT_SUMMARY.test(l.trim()))) return [];
   const mypy = parseMypy(text);
   if (mypy.length) return mypy;
   if (/^Success: no issues found/m.test(text)) return [];
