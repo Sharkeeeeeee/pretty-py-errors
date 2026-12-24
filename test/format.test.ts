@@ -305,6 +305,21 @@ test("prettyType does not split unions inside string literals", () => {
   assert.ok(out.includes("'cccccccccccccccccccc | dddddddddddddddddddd'"), out);
 });
 
+test("prettyType wraps types with escaped quotes and never splits their strings", () => {
+  const type = String.raw`dict[str, Literal['it\'s | a, long one', 'plain long value', 'end\\']]`;
+  assert.equal(
+    prettyType(type, 20),
+    String.raw`dict[
+    str,
+    Literal[
+        'it\'s | a, long one',
+        'plain long value',
+        'end\\',
+    ],
+]`,
+  );
+});
+
 test("the None hint is shown only when narrowing would help", () => {
   const none = ruleHint("reportOptionalMemberAccess", "en", 'Object of type "None" is not subscriptable')!;
   assert.match(none, /can be `None`/);

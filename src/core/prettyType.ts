@@ -33,6 +33,11 @@ function parse(src: string): Node[] | undefined {
     while (i < src.length) {
       const ch = src[i];
       if (quote) {
+        if (ch === "\\" && i + 1 < src.length) {
+          buf += ch + src[i + 1];
+          i += 2;
+          continue;
+        }
         buf += ch;
         if (ch === quote) quote = undefined;
         i++;
@@ -93,7 +98,8 @@ function splitOutsideQuotes(text: string, sep: string): string[] {
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (quote) {
-      if (ch === quote) quote = undefined;
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = undefined;
     } else if (ch === "'" || ch === '"') {
       quote = ch;
     } else if (text.startsWith(sep, i)) {
