@@ -261,6 +261,46 @@ test("prettyType does not split unions inside string literals", () => {
   assert.ok(out.includes("'cccccccccccccccccccc | dddddddddddddddddddd'"), out);
 });
 
+test("the None hint is shown only when narrowing would help", () => {
+  const none = ruleHint("reportOptionalMemberAccess", "en", 'Object of type "None" is not subscriptable')!;
+  assert.match(none, /can be `None`/);
+
+  // Every message below is real Pyright or mypy output.
+  const helps: Array<[string, string]> = [
+    ["reportOptionalMemberAccess", '"upper" is not a known attribute of "None"'],
+    ["reportOptionalIterable", 'Object of type "None" cannot be used as iterable value'],
+    ["reportOptionalOperand", 'Operator "+" not supported for "None"'],
+    ["reportOperatorIssue", 'Operator "+" not supported for types "Literal[1]" and "int | None"\n  Operator "+" not supported for types "Literal[1]" and "None"'],
+    ["reportReturnType", 'Type "str | None" is not assignable to return type "str"\n  Type "str | None" is not assignable to type "str"\n    "None" is not assignable to "str"'],
+    ["reportArgumentType", 'Argument of type "list[int] | None" cannot be assigned to parameter "obj" of type "Sized" in function "len"\n  Type "list[int] | None" is not assignable to type "Sized"\n    "None" is incompatible with protocol "Sized"\n      "__len__" is not present'],
+    ["union-attr", 'Item "None" of "str | None" has no attribute "upper"'],
+    ["operator", 'Unsupported operand types for + ("int" and "None")\n  Right operand is of type "int | None"'],
+    ["misc", '"None" not callable'],
+  ];
+  // Pyright indents nested lines with no-break spaces, or with plain ones in older reports.
+  const withNbsp = (message: string) => message.replace(/^ +/gm, (indent) => "\u00a0".repeat(indent.length));
+  for (const [rule, message] of helps) {
+    assert.equal(ruleHint(rule, "en", message), none, message);
+    assert.equal(ruleHint(rule, "en", withNbsp(message)), none, `no-break spaces: ${message}`);
+  }
+
+  const misleads: Array<[string, string]> = [
+    ["reportReturnType", 'Type "Literal[1]" is not assignable to return type "None"\n  "Literal[1]" is not assignable to "None"'],
+    ["reportReturnType", 'Type "None" is not assignable to return type "int"\n  "None" is not assignable to "int"'],
+    ["reportAssignmentType", 'Type "None" is not assignable to declared type "int"\n  "None" is not assignable to "int"'],
+    ["reportArgumentType", 'Argument of type "Literal[3]" cannot be assigned to parameter "x" of type "None" in function "takes_none"\n  "Literal[3]" is not assignable to "None"'],
+    ["reportArgumentType", 'Argument of type "() -> None" cannot be assigned to parameter "x" of type "() -> int" in function "takes_cb"\n  Type "() -> None" is not assignable to type "() -> int"\n    Function return type "None" is incompatible with type "int"\n      "None" is not assignable to "int"'],
+    ["reportIncompatibleMethodOverride", 'Method "m" overrides class "A" in an incompatible manner\n  Return type mismatch: base method returns type "int", override returns type "None"\n    "None" is not assignable to "int"'],
+    ["return-value", 'Incompatible return value type (got "None", expected "int")'],
+    ["arg-type", 'Argument 1 to "takes_none" has incompatible type "int"; expected "None"'],
+    ["assignment", 'Incompatible types in assignment (expression has type "int", variable has type "None")'],
+  ];
+  for (const [rule, message] of misleads) {
+    assert.equal(ruleHint(rule, "en", message), ruleHint(rule, "en"), message);
+    assert.equal(ruleHint(rule, "en", withNbsp(message)), ruleHint(rule, "en"), `no-break spaces: ${message}`);
+  }
+});
+
 test("wrapText never splits a backtick code span", () => {
   const hint = "Guard it first: `if x is not None:` (or `assert x is not None`), then use `x.value` safely.";
   for (const max of [20, 24, 30, 40]) {
