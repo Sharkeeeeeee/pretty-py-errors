@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI now exits with code `2` and prints a message to stderr when its input is empty or is not Pyright or mypy output. It used to exit with `0`, so a CI run could pass although the type checker had crashed. The input is still passed through. `mypy --no-error-summary` prints nothing for clean code, so leave that flag out when piping into the CLI.
+
 ### Fixed
 
 - Reports with a byte order mark (UTF-8, UTF-16 LE and UTF-16 BE) are now read correctly, such as `pyright --outputjson > report.json` in Windows PowerShell 5.1.

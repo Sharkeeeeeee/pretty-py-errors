@@ -33,6 +33,11 @@ Options:
   --inline-limit <n>  Show types longer than this on their own lines (default: 40)
   -v, --version       Show the version
   -h, --help          Show this help
+
+Exit codes:
+  0  No errors
+  1  Errors found (or warnings, with --fail-on-warning)
+  2  Invalid arguments, or input that is empty, unreadable or not checker output
 `;
 
 const SUPPORTED_LANGS = ["en", "zh-TW", "zh-CN", "ja", "ko"];
@@ -117,7 +122,7 @@ async function main(argv: string[]): Promise<number> {
 
   // No file arguments means stdin; a lone `-` also means stdin.
   const diagnostics: LocatedDiagnostic[] = [];
-  let recognized = false;
+  const unrecognized: string[] = [];
   for (const source of files.length ? files : ["-"]) {
     let text: string;
     try {
@@ -127,15 +132,19 @@ async function main(argv: string[]): Promise<number> {
     }
     const parsed = parseAny(text);
     if (parsed === undefined) {
-      // Not checker output we understand: pass it through unchanged.
+      // Not checker output we understand: pass it through, but do not report success
+      // below, because the checker may have crashed before it checked anything.
       process.stdout.write(stripControlChars(text));
+      const name = source === "-" ? "stdin" : source;
+      unrecognized.push(text.trim() ? `${name} is not Pyright or mypy output` : `${name} is empty`);
     } else {
-      recognized = true;
       diagnostics.push(...parsed);
     }
   }
-  if (!recognized) return 0;
+  const incomplete = unrecognized.length > 0;
+  if (incomplete) fail(`${unrecognized.join("; ")} (did the type checker fail to run?)`);
   if (diagnostics.length === 0) {
+    if (incomplete) return 2;
     process.stdout.write((color ? "\u001b[32m✔\u001b[0m" : "✔") + " No problems found\n");
     return 0;
   }
@@ -154,6 +163,7 @@ async function main(argv: string[]): Promise<number> {
   process.stdout.write(blocks.join("\n\n") + "\n");
   const errors = diagnostics.filter((d) => d.severity === "error").length;
   process.stdout.write(`\n${errors} error(s), ${diagnostics.length - errors} other\n`);
+  if (incomplete) return 2;
   return errors > 0 || (failOnWarning && diagnostics.some((d) => d.severity === "warning")) ? 1 : 0;
 }
 

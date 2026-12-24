@@ -144,7 +144,7 @@ pretty-py-errors report.json
 | `-v, --version` | 顯示版本。 |
 | `-h, --help` | 顯示說明。 |
 
-有錯誤時 CLI 以代碼 `1` 結束，沒有問題時以 `0` 結束，可直接用在 CI 和 pre-commit hook。參數錯誤時以代碼 `2` 結束。
+有錯誤時 CLI 以代碼 `1` 結束，沒有問題時以 `0` 結束，可直接用在 CI 和 pre-commit hook。參數錯誤，或輸入是空的、不是型別檢查器的輸出時（例如檢查器當掉），以代碼 `2` 結束。`mypy --no-error-summary` 在沒有問題時不會輸出任何內容，請不要加上這個參數。
 
 ## 設定
 
