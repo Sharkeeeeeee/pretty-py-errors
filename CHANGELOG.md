@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Changed
 
 - The CLI now exits with code `2` and prints a message to stderr when its input is empty or is not Pyright or mypy output. It used to exit with `0`, so a CI run could pass although the type checker had crashed. The input is still passed through. `mypy --no-error-summary` prints nothing for clean code, so leave that flag out when piping into the CLI.
@@ -80,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rule titles, fix hints and links to the Pyright and mypy rule documentation.
 - Traditional Chinese (`zh-TW`) translations for more than 70 message patterns.
 
-[Unreleased]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Sharkeeeeeee/pretty-py-errors/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sharkeeeeeee/pretty-py-errors/releases/tag/v0.1.0
